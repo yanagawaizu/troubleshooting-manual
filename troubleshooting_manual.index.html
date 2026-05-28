@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ダイエットマン サポートトラブルシューティングマニュアル</title>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --bg-card: #ffffff;
+    --bg-soft: #efece5;
+    --ink: #1a1a1a;
+    --ink-soft: #555;
+    --ink-mute: #888;
+    --line: #e5e2da;
+    --line-soft: #ebe8e0;
+    --accent: #2c5e4f;
+    --accent-soft: #e3ede9;
+    --warn: #b8593a;
+    --warn-soft: #f5e4dc;
+    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: "Hiragino Mincho ProN", "游明朝", "Yu Mincho", "YuMincho", serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.75;
+    font-size: 15px;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ====== HEADER ====== */
+  header {
+    background: var(--ink);
+    color: #f7f6f2;
+    padding: 48px 0 56px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      radial-gradient(circle at 20% 50%, rgba(255,255,255,0.03) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(44,94,79,0.15) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .header-inner { position: relative; z-index: 1; }
+
+  .header-eyebrow {
+    font-family: "Helvetica Neue", "Arial", sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: rgba(247, 246, 242, 0.5);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .header-sub {
+    font-size: 14px;
+    color: rgba(247, 246, 242, 0.7);
+    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+  }
+
+  /* ====== CONTROLS ====== */
+  .controls {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+  }
+
+  .controls-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 12px 16px 12px 42px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 3px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    transition: border-color 0.15s;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-mute);
+    font-size: 16px;
+  }
+
+  .btn {
+    padding: 12px 22px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #f7f6f2;
+    border-radius: 3px;
+    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .btn-outline:hover {
+    background: var(--ink);
+    color: #f7f6f2;
+  }
+
+  /* ====== CATEGORY TABS ====== */
+  .category-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0;
+  }
+
+  .tab {
+    padding: 14px 22px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 15px;
+    transition: all 0.15s;
+    margin-bottom: -1px;
+    font-weight: 500;
+  }
+
+  .tab:hover {
+    color: var(--ink);
+  }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab .count {
+    font-family: "Helvetica Neue", "Arial", sans-serif;
+    font-size: 11px;
+    color: var(--ink-mute);
+    margin-left: 6px;
+  }
+
+  /* ====== STATS ====== */
+  .stats {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 24px;
+    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 13px;
+    color: var(--ink-soft);
+    align-items: center;
+  }
+
+  .stat-num {
+    font-family: "Helvetica Neue", serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-right: 4px;
+  }
+
+  /* ====== CONTENT - GROUPED BY SUBCATEGORY ====== */
+  .subcategory-section {
+    margin-bottom: 48px;
+  }
+
+  .subcategory-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .subcategory-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+
+  .subcategory-num {
+    font-family: "Helvetica Neue", "Arial", sans-serif;
+    font-size: 12px;
+    color: var(--ink-mute);
+    letter-spacing: 0.1em;
+  }
+
+  /* ====== FAQ ITEMS ====== */
+  .faq-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .faq-item {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .faq-item:hover {
+    border-color: var(--ink-mute);
+  }
+
+  .faq-item.open {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+
+  .faq-question {
+    padding: 18px 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: background 0.15s;
+    user-select: none;
+  }
+
+  .faq-question:hover {
+    background: var(--bg-soft);
+  }
+
+  .faq-question-content {
+    flex: 1;
+  }
+
+  .faq-question-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.6;
+    margin-bottom: 4px;
+  }
+
+  .faq-question-meta {
+    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 12px;
+    color: var(--ink-mute);
+    letter-spacing: 0.02em;
+  }
+
+  .faq-toggle {
+    font-family: "Helvetica Neue", "Arial", sans-serif;
+    font-size: 20px;
+    color: var(--ink-mute);
+    font-weight: 300;
+    line-height: 1;
+    margin-top: 2px;
+    transition: transform 0.2s;
+  }
+
+  .faq-item.open .faq-toggle {
+    transform: rotate(45deg);
+    color: var(--accent);
+  }
+
+  .faq-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+  }
+
+  .faq-item.open .faq-body {
+    max-height: 2000px;
+  }
+
+  .faq-body-inner {
+    padding: 0 22px 22px 22px;
+    border-top: 1px solid var(--line-soft);
+    margin-top: 0;
+    padding-top: 20px;
+  }
+
+  .faq-section {
+    margin-bottom: 18px;
+  }
+
+  .faq-section:last-child {
+    margin-bottom: 0;
+  }
+
+  .faq-label {
+    display: inline-block;
+    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-bottom: 8px;
+  }
+
+  .faq-label-policy {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .faq-label-template {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+
+  .faq-policy {
+    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    padding-left: 0;
+  }
+
+  .faq-template {
+    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 13.5px;
+    color: var(--ink);
+    line-height: 1.85;
+    background: var(--bg-soft);
+    padding: 16px 20px;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 2px 2px 0;
+    white-space: pre-wrap;
+    position: relative;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 4px 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-family: "Hiragino Sans", sans-serif;
+    font-size: 11px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .copy-btn.copied {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  /* ====== EMPTY STATE ====== */
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--ink-mute);
+    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+  }
+
+  .empty-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+
+  /* ====== FOOTER ====== */
+  footer {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 12px;
+    color: var(--ink-mute);
+    line-height: 1.8;
+  }
+
+  /* ====== RESPONSIVE ====== */
+  @media (max-width: 768px) {
+    header { padding: 32px 0 36px; }
+    h1 { font-size: 24px; }
+    .container { padding: 0 16px; }
+    .controls { padding: 16px; }
+    .controls-row { flex-direction: column; align-items: stretch; }
+    .btn { width: 100%; }
+    .tab { padding: 10px 14px; font-size: 13px; }
+    .faq-question { padding: 14px 16px; }
+    .faq-body-inner { padding: 16px; }
+    .faq-question-title { font-size: 14px; }
+    .subcategory-title { font-size: 17px; }
+    .stats { flex-wrap: wrap; gap: 12px; }
+  }
+
+  /* ====== ACCESSIBILITY ====== */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+  }
+
+  /* Print */
+  @media print {
+    header { background: white; color: black; }
+    .controls, .category-tabs { display: none; }
+    .faq-item { break-inside: avoid; }
+    .faq-body { max-height: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container header-inner">
+    <div class="header-eyebrow">DIETMAN · OPERATION MANUAL</div>
+    <h1>サポートトラブルシューティング</h1>
+    <div class="header-sub">患者様からのお問い合わせ回答例集 / Zendesk運用実践マニュアル</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="controls-row">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="search" class="search-input" id="searchInput" placeholder="キーワードで検索（例：振込、解約、配送、副作用 など）">
+      </div>
+      <button class="btn" id="downloadCsv">CSVダウンロード</button>
+      <button class="btn btn-outline" id="expandAll">すべて展開</button>
+    </div>
+  </div>
+
+  <!-- CATEGORY TABS -->
+  <div class="category-tabs" id="categoryTabs"></div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div><span class="stat-num" id="visibleCount">0</span>件 表示中</div>
+    <div>/ 全 <span class="stat-num" id="totalCount">0</span>件</div>
+  </div>
+
+  <!-- CONTENT -->
+  <main id="content"></main>
+
+  <footer>
+    ダイエットマン カスタマーサポート / 株式会社KOJU・マーチクリニック<br>
+    本マニュアルは社内運用専用です。最終更新：2026年5月
+  </footer>
+
+</div>
+
+<script>
+// ============================================
+// データセット
+// ============================================
+const DATA = [
+  // ===== 予約・診察 =====
+  {category:"予約・診察", subcategory:"予約", question:"予約ができない（事前問診で失敗する）", policy:"画像アップロードを除外して問診回答する", template:"LINE定型文あり「（問診）問診で失敗する場合」\n\n画像アップロードで失敗している可能性があるため、画像アップロードなしでご回答ください。\n画像は回答後に以下の手順でアップロードをお願いいたします。\n\nマイページ → ファイル → 写真・ファイル送信"},
+  {category:"予約・診察", subcategory:"予約", question:"未入室者への連絡(架電で繋がらない場合)", policy:"キャンセル処理前に必ず連絡を入れる", template:"度々のご連絡申し訳ございません。\n本日00:00〜診察のご予約をいただいておりますが、ご入室は可能でしょうか。\n大変申し訳ございませんが、00:00までにご連絡取れない場合はキャンセル処理をさせていただきます。\nご了承のほど、よろしくお願いいたします。"},
+  {category:"予約・診察", subcategory:"予約", question:"キャンセル処理前の事前連絡", policy:"いきなりキャンセル処理せず一言断りを入れる", template:"度々のご連絡申し訳ございません。\n\nご予約いただきました診察時間が経過しておりますので、こちらで診察キャンセルいたします。\n別日程での診察を希望される場合、お手数おかけしますが、再度「診察予約」からご予約をお願いいたします。\n\nまた、ご不明点やお困りのことがございましたら、お気軽にお問い合わせください。"},
+
+  {category:"予約・診察", subcategory:"診察", question:"日本語が分からない方のキャンセル処理", policy:"通訳同席で再予約を案内（患者タグ：話が通じない／診察タグ：キャンセルタグ判断基準に沿って付与）", template:"本日、通訳の方の同席が無く、診察困難と判断いたしました。\n申し訳ございませんが、本日00:00のご予約はキャンセルいたします。\n通訳の方が同席出来る日に改めてご予約をお願いいたします。"},
+  {category:"予約・診察", subcategory:"診察", question:"今日はビデオ通話が難しい(顔を見せられない)", policy:"診察不可", template:"ご本人確認の為、お顔を拝見しての診察になります。ビデオ通話が出来ない場合はご受診いただけませんのでご了承ください。\n本日ビデオ通話が難しい場合はキャンセルさせていただきますので、可能なお日にちで改めてご予約をお願いします。"},
+  {category:"予約・診察", subcategory:"診察", question:"LINE未連携", policy:"架電しLINEでフルネーム送信してもらう→確認後に右記URL送付", template:"ご連絡ありがとうございます。\nLINE連携が失敗している可能性がありますので、下記URLの「本人認証の場合はこちら」からご登録をお願いします。\nhttps://liff.line.me/2007766127-xAJjNRJD/line-link"},
+
+  {category:"予約・診察", subcategory:"本人確認", question:"身分証を登録したくない・提示したくない", policy:"NG（処方不可）", template:"LINE定型文あり「（身分証）提示したくない」\n\n大変申し訳ありませんが、本人確認ができない場合、当サービスではお薬の処方を行うことができません。\nこれは、厚生労働省が定める「オンライン診療の適切な実施に関する指針」に基づき、本人確認書類を用いて本人確認を行うことが必須と定められているためです。\n\n皆さまに安全に医療サービスをご提供するためのルールとなっておりますので、何卒ご理解いただけますと幸いです。"},
+  {category:"予約・診察", subcategory:"本人確認", question:"身分証提示が必要な理由", policy:"オンライン診療指針に基づくため", template:"LINE定型文あり「身分証提示が必要な理由」\n\nお問い合わせありがとうございます。\n厚生労働省が定める「オンライン診療の適切な実施に関する指針」に基づき、本人確認書類を用いて本人確認を行うことが必須と定められているためです。\n\n皆さまに安全に医療サービスをご提供するためのルールとなっておりますので、何卒ご理解いただけますと幸いです。\n\nオンライン診療の適切な実施に関する指針\nhttps://www.mhlw.go.jp/stf/index_0024_00004.html"},
+  {category:"予約・診察", subcategory:"本人確認", question:"診察時に身分証の提示がない", policy:"診察は実施・購入は身分証提示後（購入期限2週間以内）", template:"ご診察お疲れ様でした。\n商品のご購入には本人確認のため顔写真付きの身分証のご提示をお願いしております。\n購入期限2週間のあいだにご提示いただけますと購入が可能となります。\nアップロード後にLINEにてご連絡ください。\n身分証の確認が完了次第、商品のご購入案内をさせていただきます。\n\n＜顔付き身分証写真のアップロード方法＞\n「マイページ」　＞　「ファイル」"},
+
+  {category:"予約・診察", subcategory:"処方制限", question:"70歳以上だが処方可能か", policy:"診察・処方共にNG", template:"弊社は安全に使っていただくことを考慮して、安全性が確認されていない「精神疾患のある方や、妊娠・授乳中の方、高齢者の方など」に関しましては、診察・処方をお断りしています。\nご希望に添えず申し訳ございません。"},
+  {category:"予約・診察", subcategory:"処方制限", question:"処方不可の方の条件一覧", policy:"該当条件を明示", template:"次に該当する方は処方できません。\n・18歳未満\n・70歳以上（または65歳以上で腎機能や肝機能の低下ある方）\n・BMI18.5未満の方\n・妊娠中、またはその可能性がある方\n・授乳中で継続される方\n・精神疾患（うつ病など）を抱えている方\n・糖尿病治療中の方\n・糖尿病治療の代わりとして考えている方\n・過去に過敏性の副作用がでた方"},
+  {category:"予約・診察", subcategory:"処方制限", question:"問診時に申告した体重を間違えていた（虚偽申告含む）", policy:"診察前：修正可能／診察後：修正不可（体重虚偽注意タグを付け患者メモに申し送り）", template:"申告いただいた内容で診察・判断をしております。\n申し訳ございませんが、事後申告はお受け出来かねます。\n弊社では処方が出来かねますので、他サービスをご検討いただけますと幸いです。"},
+
+  {category:"予約・診察", subcategory:"外国人対応", question:"日本在住外国人の方の診察", policy:"身分証提示と日本語サポートが必要", template:"LINE定型文あり「外国人の診察希望」\n\n診察やお問い合わせは日本語のみ対応しております。\n日本語での会話が難しい方は、診察時に通訳できる方の同席をお願いいたします。\nまた、写真付き身分証明書（パスポート等）のご提示が必要となります。"},
+  {category:"予約・診察", subcategory:"外国人対応", question:"インバウンド客など日本在住以外の方の診察依頼", policy:"電話番号とLINEアカウント必須・日本国内受け取り必須", template:"＜前提＞\nオンライン診療の仕組みとして、各個人の電話番号ならびにLINEアカウントが必要となります。\n一つのアカウントで複数の方が受診することはできません。\nその点はインバウンドの方はご対応いただけますでしょうか？\n\n＜各自がアカウントを持っている場合＞\n・写真付き身分証明書（パスポート等）のご提示が可能な方\n・診察時に日本語が話せる方、または通訳の同席が可能な方（翻訳ツールを使った診察は行えません）\n・日本在住の方、または、日本国内でご本人が受け取れる場所を指定できる方。ホテルなどの場合は事前にホテルに確認をとってください。\n\nなお、配送はヤマト運輸で行われますが、天候等による遅延などは弊社では責任が負えないところとなります。\nまた、クール便でお届けしますが、ホテル等をご指定の際にどのように保管されるかは弊社では責任は負えません。\n\n最後に、診察→購入→発送の流れとなりますが、発送について当日〜3日としております。\n遅延等も考慮して受診いただく方が安全となります。"},
+
+  {category:"予約・診察", subcategory:"本人情報変更", question:"生年月日・名前・電話番号などを変更したい", policy:"本人確認後に管理画面から変更", template:"①本人確認のために、以下を聴取\n　・氏名(カタカナ)\n　・生年月日\n　・電話番号\n　※変更したい情報の新旧の確認\n\n②本人確認が取れたら患者詳細の「患者情報を編集」から変更"},
+  {category:"予約・診察", subcategory:"本人情報変更", question:"携帯電話番号を変えたがどうしたら良いか", policy:"本人確認後に番号修正・LINE再連携を実施", template:"①本人確認のために、以下を聴取\n　・氏名(カタカナ)\n　・生年月日\n　・旧電話番号\n　・新電話番号\n\n②本人確認が取れたら患者情報の電話番号を修正(患者メモに旧電話番号も残す)し、「LINE連携用パスワードをSMSで送信する」にチェックを入れて、患者更新を押す\n\n③患者様に「新しい番号にSMSを送信したので文面に沿ってご対応お願いします。終わりましたらご一報ください」と送信\n\n④マーチメッセージ画面からメッセージを送り、LINEトークに反映されたらOK"},
+
+  // ===== 決済 =====
+  {category:"決済", subcategory:"支払い方法", question:"支払い方法の種類や変更", policy:"4種類を案内", template:"LINE定型文あり「（支払い方法）どんな方法があるか？」\n\n以下のお支払い方法がございます。\n\n▼ご利用可能なお支払い方法\n①クレジットカード\n②atone翌月払い（コンビニ／口座振替）\n③後払い決済（コンビニ／銀行ATM）\n④銀行振込\n\n▼お支払い方法の詳細\nLINEメニュー＞チャットで相談＞右下黄色の吹き出しボタン＞FAQ＞決済について\nhttps://tayori.com/q/dietman-faq/category/161436/"},
+  {category:"決済", subcategory:"支払い方法", question:"銀行振込希望", policy:"LINE定型文「（振込）振込先 ※定価」を活用、該当しない商品名は削除", template:"お支払いに関するご案内です。\n\n▼ご利用可能なお支払い方法\n①クレジットカード\n②atone翌月払い（コンビニ／口座振替）\n③後払い決済（コンビニ／銀行ATM）\n④銀行振込\n\n④銀行振込をご希望とのことですので、以下ご確認の上、お振込をお願いいたします。\n\n＜振込先＞\n銀行名：三井住友銀行\n支店名：青山支店\n口座種別：普通\n口座番号：7398814\n口座名義：カ）コウジュ\n\n＜支払期限＞\n診察日から2週間\n\n＜振込名義人名＞\n診察時にご登録された患者様の本名でお願いします\n異なるお名前でお振込された場合は入金確認にお時間がかかる場合がございます\n\nまた、こちらよりご住所の登録をお願いいたします。\nhttps://liff.line.me/2007766127-xAJjNRJD/mypage/addresses\n\n誠に恐れ入りますが、手数料はご負担いただきますようお願いいたします。\n入金確認後に商品を発送致しますので、LINEメッセージにてご連絡いただけますと幸いです。\n入金確認は通常平日に行っております。"},
+  {category:"決済", subcategory:"支払い方法", question:"定期購入で支払い時に連絡があるか？", policy:"自動通知あり（銀行振込除く）", template:"クレジットカード・後払い決済（コンビニ／銀行ATM）・atone翌月払い（コンビニ／口座振替）の場合は自動決済となり、決済が完了するとLINEに自動通知が飛びます。\n銀行振込の場合は次回購入時期が近づいたらLINEにてお振込のご案内をお送りしております。"},
+
+  {category:"決済", subcategory:"クレジットカード", question:"クレジットカード決済ができない", policy:"5つの可能性を確認", template:"LINE定型文あり「（購入失敗）クレジットカード確認連絡」\n\nお届け先ご住所はご登録済みでしょうか。\nご登録が完了していてクレジットカード決済ができない場合、以下に該当はしませんでしょうか？\n\n①カードの1回で使える限度額を超えている\n②月の限度額を超えている\n③カード自体が3Dセキュア未対応（＝発行会社が非対応）\n　一部のカード会社やプリペイドカード・デビットカードは、3Dセキュアにそもそも対応していない場合があります。\n④カード自体は対応しているが、本人が未設定\n　ユーザーがカード発行時に3Dセキュアの登録・設定をしていないと、利用できません。\n⑤一部の海外発行カードや特殊カード\n　海外発行のカードの中には3Dセキュア非対応のものもあります。"},
+  {category:"決済", subcategory:"クレジットカード", question:"デビットカードやバンドルカードは使用可能ですか？", policy:"試してみないとわからない（3Dセキュア非対応が多い）", template:"クレジットカード会社によりますが、デビットカード等は使えない可能性が高いです。\n\n以下に該当する場合は使えませんので、一度試していただきダメな場合は別のクレジットカード・後払い決済（コンビニ／銀行ATM）・atone翌月払い・銀行振込をご検討ください。\n\n①カード自体が3Dセキュア未対応（＝発行会社が非対応）\n②カード自体は対応しているが、本人が未設定"},
+  {category:"決済", subcategory:"クレジットカード", question:"本人名義以外のクレジットカードの支払いは可能か", policy:"カード会社の規約による（こちらは禁止と言えないが、責任は本人）", template:"使用自体は可能となりますが、お使いのクレジットカード会社の利用規約等次第となりますので、ご確認の上決済をお願いします。\n\nクレジットカード以外のお支払い方法もございますのでご検討ください。\n▼ご利用可能なお支払い方法\n①クレジットカード\n②atone翌月払い（コンビニ／口座振替）\n③後払い決済（コンビニ／銀行ATM）\n④銀行振込"},
+  {category:"決済", subcategory:"クレジットカード", question:"新しいクレカで定期を購入したい", policy:"新カード登録＋定期購入カード設定も別途変更必須", template:"以下URLより、住所の変更やクレジットカードの追加が可能です。\nhttps://liff.line.me/2007766127-xAJjNRJD/mypage\n\nまた、新しいカードを登録したら、定期商品購入用カードの変更もお願いします。\n\n＜定期商品購入に紐づくクレジットカード変更方法＞\n①マイページの定期購入商品一覧をクリック\n②該当の定期商品をクリック\n③クレジットカード情報を変更\n※「マイページ＞クレジットカード情報＞カード情報変更」だけでは、定期購入に紐づいているカード情報は変更できません"},
+  {category:"決済", subcategory:"クレジットカード", question:"クレジットの返金はいつですか？", policy:"カード会社経由のため明細で確認を", template:"クレジット決済の取り消しは完了しました。ご返金はカード会社経由での処理となりますので、ご利用明細にてご確認いただけますと幸いです。\nなお、反映のタイミングはカード会社様より異なりますため、不明な場合は、カード会社様へご確認をお願いします。"},
+  {category:"決済", subcategory:"クレジットカード", question:"クレジットカードの決済日を変更してほしい", policy:"システムで翌日にしか変更不可（前倒し購入注意）", template:"患者様自身では操作できません。\nシステムで行う場合は最速で翌日にしか変更できないため、必要以上に前倒し購入になっていないか要注意してご対応ください。"},
+
+  {category:"決済", subcategory:"atone・後払い", question:"atoneで決済エラーになる", policy:"上限額超過の可能性（与信NGは患者に伝えない）", template:"他のサービスでご利用いただいたなどの理由で上限を超えている可能性がございます。\nお手数ですが、株式会社ネットプロテクションまでお問い合わせください。\n\n株式会社ネットプロテクションズ公式ページ\nhttps://atone.be/personal/how-to-use-ec-each-time/\n\nまた、他にもお支払い方法がございますのでご検討ください。\n▼atone以外のお支払い方法\n・クレジットカード\n・銀行振込"},
+  {category:"決済", subcategory:"atone・後払い", question:"60,000円以上の商品をatoneで買いたい", policy:"atone上限超過（金額は明言せず案内）", template:"今回ご購入商品の金額ですと、atoneをご利用いただくことができません。\nお手数ですが、クレジットカードか銀行振込でお支払いいただけますようお願いいたします。"},
+  {category:"決済", subcategory:"atone・後払い", question:"atoneで支払い、届いた商品に振込書がない", policy:"メール・SMSで案内が来る", template:"購入時に後払いをお選びいただいておりますので、私共へのご決済は完了しております。\n株式会社ネットプロテクションズより、お支払いに関するご案内メールやSMSが届きますので、そちらの案内に沿ってお支払いください。\n\n▼お支払い方法の詳細\nLINEメニュー＞チャットで相談＞右下黄色の吹き出しボタン＞FAQ＞決済について\nhttps://tayori.com/q/dietman-faq/category/161436/"},
+  {category:"決済", subcategory:"atone・後払い", question:"後払いを選択した場合のお知らせメール・バーコード発行", policy:"翌日にメール・SMSで番号通知", template:"お問い合わせありがとうございます。\n\n詳細はこちらをご確認ください。\nhttps://tayori.com/q/dietman-faq/detail/1164155/\n\n注文確定の翌日に、メールとSMSでお支払いに必要な番号をお知らせします。\nコンビニまたは銀行ATM (Pay-easy) で10日後までにお支払いください。"},
+
+  {category:"決済", subcategory:"銀行振込", question:"振込対応・入金の期限切れ", policy:"事情確認し1週間程度で延長可能。それ以上は再診依頼", template:"事情を確認し、1週間程度で延長可能です。\n期間厳守は伝えつつ、事情により延ばすのはOK。\nそれ以上空いてしまう場合は再診を依頼してください。\n\n※定期2回目以降の請求案内はCD山田優子が送信しているので、希望があった場合は山田に連携を。"},
+  {category:"決済", subcategory:"銀行振込", question:"高額振込が心配・本当に送られてくるのか", policy:"安心して振込いただくよう案内", template:"お問い合わせありがとうございます。\nお振込み後に商品が発送されないといったことはございませんので、ご安心ください。\nご入金の確認が取れ次第、必ず発送手続きを行っており、発送後は伝票番号のご案内も差し上げております。\nご不安なことがございましたらご遠慮なく、こちらにご連絡ください。"},
+
+  {category:"決済", subcategory:"その他", question:"分割払いは可能か", policy:"不可（一括払いのみ）", template:"お問い合わせありがとうございます。\n申し訳ございませんが分割払いはご利用いただけません。\n\natoneの詳細は以下をご参照ください。\nhttps://faq.atone.be/hc/ja/articles/360034797714"},
+  {category:"決済", subcategory:"その他", question:"一部金額のみの決済キャンセル", policy:"不可（全額キャンセルのみ）", template:"決済キャンセルする際は全額キャンセルとなります。\n一部金額のみのキャンセルはできません。"},
+  {category:"決済", subcategory:"その他", question:"購入している商品を知りたい", policy:"クレカ/後払いはマイページ・銀行振込は診察履歴", template:"購入履歴は以下で確認可能\n\nクレカ・後払い決済：マイページ\n銀行振込：診察履歴"},
+  {category:"決済", subcategory:"その他", question:"購入履歴が表示されない", policy:"銀行振込の場合は表示されない仕様", template:"銀行振込でお支払いいただいている方は、システム上購入履歴に表示されません。\n\n発送時のお知らせまたは以下のURLで確認できます。\nhttps://liff.line.me/2007766127-xAJjNRJD/reservation/history"},
+  {category:"決済", subcategory:"その他", question:"初回購入で1度に6ヶ月分を買えますか？", policy:"医師許可と銀行振込のみ可", template:"基本的にできませんが、医師が処方許可した場合で銀行振込のみ可能です。"},
+
+  {category:"決済", subcategory:"領収書", question:"領収書の発行はできますか", policy:"可能（マニュアル手順あり）", template:"領収書を発行いたしました。\n「マイページ」＞「購入履歴」からダウンロード可能となっております。\nご確認よろしくお願いいたします。"},
+  {category:"決済", subcategory:"領収書", question:"適格請求書番号入りの領収書が欲しい", policy:"インボイス事業者非該当", template:"領収書を発行いたしました。\n「マイページ」＞「購入履歴」からダウンロード可能となっております。\n\nマーチクリニックは適格請求書発行事業者(インボイス事業者)としての登録は行なっておりません。\nその為、適格請求書の発行は出来かねますのでご了承ください。\nご確認よろしくお願いいたします。"},
+
+  // ===== 配送 =====
+  {category:"配送", subcategory:"配送時期", question:"配送時期について", policy:"最短当日〜3日", template:"決済完了後、最短当日〜3日で発送します。\n通常は翌日までに発送されます。\nご購入の時間帯によりますが、お届け日は次のようになっております。\n\n北海道、沖縄、九州以外　最短翌日\n北海道、沖縄、九州　　　最短2日後\n\nなお、銀行振込をご希望の場合は、入金確認にお時間をいただく場合がございますので、ご了承ください。"},
+  {category:"配送", subcategory:"配送時期", question:"atoneで支払った場合の発送タイミング", policy:"決済完了確認後", template:"発送は決済完了の確認が取れてからになっております。\natoneをご利用の方は、システム会社との決済が完了したら発送準備に入らせていただきます。"},
+
+  {category:"配送", subcategory:"日時指定", question:"日時指定について", policy:"3日以内なら患者様自身でヤマトサイトから", template:"日時指定をご希望の場合は、伝票番号をご確認の上、ヤマト運送のサイトより日時指定登録をお願いします。\n\n① メニュー＞マイページ＞購入履歴画面　より伝票番号を確認\n　※銀行振込の方は発送時の通知からご確認いただけます\n② ヤマト運送のサイトへ移動\n　https://www.kuronekoyamato.co.jp/ytc/customer/redelivery/change/date/\n③伝票番号を入力して日時指定\n\n＊ヤマト運送での保管期間について\n　冷蔵商品（マンジャロ）：3日間\n　常温商品：7日間"},
+  {category:"配送", subcategory:"日時指定", question:"1週間以上先の日時指定（配送済みの場合）", policy:"再送料負担で再送手続き", template:"現在確認中ですが、発送を止めるのが難しいため、返送される可能性がございます。\n申し訳ありませんが事前にお申し出がなかったため、再送料お支払いのお手続きをお願いいたします。\n完了しましたら◯月◯日に届くように手配いたします。"},
+  {category:"配送", subcategory:"日時指定", question:"1週間以上先の日時指定（未発送の場合）", policy:"wrusty髙橋さんに発送ストップ依頼、配送メモに希望納品日時を記載、CD社員から日時指定配送ワークフロー送信", template:"＜未発送ステータスであることを確認し、先対応を終えた上で＞\n承知いたしました。\n◯/◯(◯) ◯時の納品日時指定で発送するよう担当者に申し送りをいたします。"},
+  {category:"配送", subcategory:"日時指定", question:"ヤマト運輸での保管期限3日間を延長できるか", policy:"延長可能（ただし3日以降の紛失は補償外）", template:"患者様よりヤマト運輸様へ直接ご連絡いただくことで、保管期限の延長は可能でございます。ただし、3日以上経ってからの紛失等は補償の対象外となります。\nもしくは、お受け取り可能なお日にちに合わせて、再送することも可能ですが、その場合は、一度目の発送にかかったご送料（1,650円）をご負担いただくかたちになります。"},
+
+  {category:"配送", subcategory:"伝票・追跡", question:"ヤマトの伝票番号を聞かれた時", policy:"基本は患者様自身で確認してもらう。至急やクレーム時はスタッフが確認", template:"「商品発送完了通知」または、\nメニュー＞マイページ＞購入履歴画面　からご確認いただけます。\n\n※ヤマト運輸の追跡状況への反映にタイムラグがありますので、発送通知直後にはまだ反映されていない可能性がございます。\n　しばらく時間を置いてからご確認をお願いします。"},
+  {category:"配送", subcategory:"伝票・追跡", question:"ヤマト運輸の問い合わせ電話番号を知りたい", policy:"基本は患者様にお調べいただく。スマホが苦手な方には案内", template:"▽ヤマト運輸サービスセンター\n\nスマートフォン・携帯電話からのお問い合わせ\nナビダイヤル　0570-200-000\n［通話料有料］受付時間：8:00〜21:00（年中無休）\n\n固定電話からのお問い合わせ\nフリーダイヤル　0120-01-9625\n受付時間 : 8:00〜21:00（年中無休）"},
+
+  {category:"配送", subcategory:"配送先・梱包", question:"配送先住所変更", policy:"患者様自身で可能", template:"配送先住所（定期購入を含む）の変更は、患者様ご自身にてお手続きください。\n大変お手数ですが、以下の手順にて設定の確認・変更をお願いします。\n\n【変更手順】\nメニュー→[マイページ] →[契約中の定期配送商品] →[配送先] →任意の住所（例：住所2）を選択、または新しい住所を入力して [更新]"},
+  {category:"配送", subcategory:"配送先・梱包", question:"納品時の梱包や表記について", policy:"匿名性に配慮した梱包（マンジャロ・ダイエットマンの記載なし）", template:"商品は段ボールに入れてヤマト運輸のクール(冷蔵)便でお送りします。\n伝票の品名欄は「商品を記号化した物+月数」となっており、「マンジャロ」の記載はございません。\n送り主は「マーチクリニック／株式会社KOJU」となっており「ダイエットマン」の記載はございませんのでご安心ください。"},
+
+  {category:"配送", subcategory:"配送トラブル", question:"マンジャロが常温で届いたが問題ないか", policy:"状況確認→wrustyに状況報告→必要なら代替品発送（ヤマト負担）", template:"＜最初の返答＞\nご連絡ありがとうございます。\nマンジャロはヤマト運輸のクール(冷蔵)便でお送りしております。\n外箱は段ボール箱です。(冷気を受けやすいよう、発泡スチロールや保冷箱は使用しておりません)\n「常温で届いた」とのことですが、受け取られた際に冷たい感じは無かったでしょうか。\n担当者に確認いたしますので、大変お手数ですが、届いた箱のお写真をお送りいただけますと幸いです。\n\n＜代替品を送ることになった場合＞\n・届いた商品はヤマト運輸が引き上げる必要がありますので、廃棄せずそのまま保管ください(常温で結構です)\n・ヤマト運輸の担当者よりお電話がいきますので、ご連絡をお待ちください\n・代品は◯日にヤマト運輸にて発送しますので、最短◯日の到着となります"},
+  {category:"配送", subcategory:"配送トラブル", question:"配送による商品の不具合対応（凍結等）", policy:"ヤマトに確認・代品手配、引き換えのため捨てずに保管", template:"弊社からヤマト運輸に確認をし、代品を手配いたします。\nなお、状況確認に直接ヤマトから患者様へご連絡する必要がある場合は、ご対応ください。\nまた、商品と代品は引き換えになりますので、そのまま捨てずにお持ちいただくようお願いいたします。\n使用したものは箱に戻し、使用したことがわかるメモを貼っていただけますと幸いです。"},
+
+  {category:"配送", subcategory:"その他", question:"旅行者で定期プランを数回分まとめて送ってほしい", policy:"医師許可で最大6ヶ月分・銀行振込一括", template:"お問い合わせありがとうございます。\n定期プランをご契約で数回分をまとめてお受け取りになりたい場合、以下の条件でしたら対応が可能です。\n\n・医師の許可が出た場合に限り、最大6ヶ月分まで可能\n・お支払いは銀行振込で一括のお支払いのみ\n・ヤマト運輸の冷蔵便で届くので、受け取り後に冷蔵保管が可能\n　(保管状況により商品が劣化した場合、弊社では保証できません)\n・天候不良などによる遅配が原因で受け取れなくても返金はできません\n\nご検討のほど、よろしくお願いいたします。"},
+  {category:"配送", subcategory:"その他", question:"まだ残薬があるのに発送のお知らせが来た（定期便、初回）", policy:"初回は早めのサイクルで決済", template:"https://tayori.com/q/dietman-faq/detail/1164132/\n\nこちらに記載の通り、発送や配送にお時間が掛かる可能性を考慮して、初回のみ早めのサイクルで決済を行っております。\n\n※定期1ヶ月プランの場合は少なくとも3本は使用している見込み\n※定期3ヶ月プランの場合は少なくとも11本は使用している見込み"},
+
+  // ===== 定期購入 =====
+  {category:"定期購入", subcategory:"プラン管理", question:"定期プラン満了の人からの継続希望", policy:"新たに診察必要", template:"LINE定型文あり「定期プラン満了の人からの継続希望に対して」\n\nお問い合わせありがとうございます。\n202◯/◯/◯のご診察で「最大◯ヶ月」の処方許可が出ておりました。\nすでに◯ヶ月分を購入いただきましたので、現在は定期プラン終了となっております。\nご継続の場合は新たに診察を受けていただく必要がございます。\nお手数ですが診察のご予約をお願いいたします。"},
+  {category:"定期購入", subcategory:"プラン管理", question:"定期配送終了のお知らせが届いた", policy:"診察時の処方最大月数が満了した方への自動通知", template:"◯/◯診察時に医師の処方期間が◯ヶ月となっておりました。\n定期◯ヶ月の◯回目の購入（通算◯ヶ月分）が完了したため、定期契約が終了したお知らせとなります。\n次回以降もご利用されたい場合は再度診察を受けていただく必要がございますので、よろしくお願いいたします。"},
+  {category:"定期購入", subcategory:"プラン管理", question:"定期一時停止と解約の違いの説明", policy:"2通りを提示して選んでもらう", template:"LINE定型文あり「定期一時停止と解約の違いの説明」\n\nお問い合わせありがとうございます。\n定期購入のストップには以下2通りがございますが、どちらがよろしいでしょうか。\n\n＜一時停止＞\n同じプランで再開したい場合は、医師の許可する期限内であれば再診不要\n\n＜解約＞\nプランに関わらず再開時は要診察"},
+
+  {category:"定期購入", subcategory:"操作方法", question:"定期購入日の変更・一時停止・解約", policy:"支払い方法により対応分岐（操作苦手な方やクレーマー対応はスタッフ側で実施）", template:"＜クレカ・後払い・atoneでの支払い者＞\n「マイページ」＞「定期購入商品一覧」からお手続き可能です。\n定期プランの一時停止や解約をご希望の場合は「次回決済日の前日まで」にお手続きを完了してください。\n\n＜銀行振込での支払い者＞\nLINEにご連絡をいただければお手続きいたします。"},
+  {category:"定期購入", subcategory:"操作方法", question:"定期購入の解約手順", policy:"LINE定型文「定期解約方法」を選び送信", template:"【定期購入解約の操作方法】\n①マイページの「契約中の定期配送商品」\n②解約したい定期商品名をタップ\n③「定期配送のキャンセル」をタップ\n\n※「次回決済日の前日まで」に解約しない場合、次回分が決済・発送されますのでご注意ください"},
+  {category:"定期購入", subcategory:"操作方法", question:"定期配送を一時停止したい", policy:"銀行振込以外は患者様自身で可能（銀行振込の場合はCD社員に連携）", template:"マイページの「契約中の定期配送商品」より「一時停止」を選択してください"},
+  {category:"定期購入", subcategory:"操作方法", question:"定期購入一時停止の再開", policy:"銀行振込以外は患者様自身で再開可能", template:"【定期】◯mg ◯ヶ月　をご購入いただいております。\n現在、上記プランが一時停止となっていおりますので、「マイページの「契約中の定期配送商品」より再開手続きをお願いいたします。\n\n決済予定日が本日までの場合は再開した時点で決済が行われますので、決済日を遅らせたい場合は再開手続前にご連絡ください。\nまた、お支払い方法を変更したいなどあればご連絡ください。"},
+
+  {category:"定期購入", subcategory:"用量変更", question:"マンジャロの用量変更", policy:"要受診（重複注意）", template:"お薬の用量を変更する際は、お手数ですが再度診察が必要になります。\n恐れ入りますが、ご都合のよろしい日時でご予約をお願いします。\n\nまた、用量を変更される場合、次回決済日の前日までに契約中の定期プランを一時停止や解約していただきますと、重複となりませんのでご対応をお願いします。\nお薬の解約はマイページ→契約中の定期配送商品からお手続き可能です。\n\n＜もうすでに予約がある場合は以下も追加＞\n〇/〇　〇〇：〇〇に診察のご予約をいただいておりますので、その際に医師にご相談をお願いします。\nただ、医師の判断で処方に至らない場合もございますのでご了承ください。"},
+  {category:"定期購入", subcategory:"用量変更", question:"マンジャロを2.5mgから7.5mgに変更したい（用量スキップ）", policy:"通常NG（段階を踏む必要あり）", template:"お薬の用量を上げる際は、お手数ですが再度診察が必要になります。\n過去の処方歴も含めて医師の判断になりますが、通常ですと副作用などの懸念から2.5mgから7.5mgへの変更はできません。\n2.5mgの次は5.0mgのように段階を踏んでの処方となります。\n恐れ入りますが、ご都合のよろしい日時でご予約をお願いします。\n\nまた、用量を変更される場合、次回決済日の前日までに契約中のプランを一時停止・解約されると、重複となりませんのでご対応をお願いします。"},
+  {category:"定期購入", subcategory:"用量変更", question:"用量違いのマンジャロを同時購入できますか", policy:"医師判断で可能なパターンあり", template:"可能なパターン：\n・単月＋単月\n・単月＋定期\n\nただし医師が判断した場合に限ります。"},
+
+  {category:"定期購入", subcategory:"アカウント", question:"アカウント・個人情報を削除してほしい", policy:"診察記録は5年保管義務・カード情報は削除可（OP周知管理シート No.21にて運用周知済み）", template:"お問い合わせありがとうございます。\n診察記録は法で定める保管義務(5年間)がございます。\nその為、診察日から5年間は削除のご対応が出来かねますのでご了承ください。\nご登録いただいたクレジットカード情報については削除させていただきます。\nご利用いただきありがとうございました。"},
+
+  // ===== 製品（マンジャロ） =====
+  {category:"製品", subcategory:"マンジャロ全般", question:"マンジャロは正規品ですか？", policy:"日本イーライリリー社製の正規品", template:"マンジャロは日本イーライリリー社製の正規品となります。\n提携医療機関が正規の医薬品卸業者から仕入れているものです。\nhttps://medical.lilly.com/jp/mounjaro"},
+  {category:"製品", subcategory:"マンジャロ全般", question:"マンジャロとリベルサスの違いは？", policy:"作用機序が異なる", template:"リベルサスはGLP-1のみに作用するのに対し、マンジャロはGLP-1とGIPの２つに作用し、より高い減量効果が期待できるとされています。\n\n詳しくは下記ページをご覧ください。\nhttps://dietman.jp/service"},
+  {category:"製品", subcategory:"マンジャロ全般", question:"GLP-1注射薬（M）（R）などの表記理由", policy:"広告ガイドライン遵守のため", template:"広告出稿先のガイドラインに則っているためになります。"},
+  {category:"製品", subcategory:"マンジャロ全般", question:"マンジャロは何ヶ月以上続けたら体に悪いか", policy:"長期使用しても問題なし", template:"提携クリニックの医師より以下回答がありました。\n\n『マンジャロはもとより糖尿病に対して長期使用しても問題ないお薬として設計されており「悪影響」はありません。\n一方でダイエット目的の場合は体重はずっと減り続けるということでもないため、mg数は上げ過ぎず、効果を薄く感じたタイミングで一旦ストップいただくことで経済的ご負担も少なくなるかと思います。』"},
+  {category:"製品", subcategory:"マンジャロ全般", question:"本当に痩せられるのか", policy:"保証はないが臨床試験結果は提示可能", template:"お問い合わせありがとうございます。\n海外や日本の臨床試験等では期待できる結果が示されていますが、全ての方に痩せることを保証するものではありません。\n詳細はサービスサイトでご確認ください。\nhttps://dietman.jp/service"},
+
+  {category:"製品", subcategory:"使用方法", question:"マンジャロを1回に2本まとめて使用・前倒し", policy:"NG（後ろ倒しはOK）", template:"LINE定型文あり「マンジャロを2本同時や、前倒しで打っても良いか」\n\n複数本を同時に打ったり、前倒しで打つことは禁止となっております。\n毎週同じ曜日に1回1本のペースを必ずお守りください。\nhttps://tayori.com/q/dietman-faq/detail/1164212/\n\nイーライリリー社公式サイト\nhttps://medical.lilly.com/jp/answers/168587\n\n増量をご希望の場合は再度診察を受けて頂く必要がございます。"},
+  {category:"製品", subcategory:"使用方法", question:"マンジャロ打った後に嘔吐した場合", policy:"皮下注のため効果は変わらない", template:"医師に確認したところ「マンジャロは皮下注のため、内服のお薬と違って嘔吐によって効果が下がることはありません」との回答でした。"},
+  {category:"製品", subcategory:"使用方法", question:"マンジャロ使用時の飲酒はOKですか？", policy:"可能だが注意必要", template:"医師に確認いたしました。\n「飲酒自体は大丈夫ですが、食事量が減るため空きっ腹にお酒を飲むことで酔いやすくなる可能性がございます。また、マンジャロの副作用の嘔気と合わせて吐き気が起きやすくなる可能性があるのでご注意ください。」との回答でした。"},
+
+  {category:"製品", subcategory:"保管", question:"マンジャロを冷蔵庫で保管できない場合", policy:"30℃以下・遮光で21日まで", template:"マンジャロは原則として、2～8℃の冷蔵庫での保管をお願いしておりますが、もし冷蔵庫での保管が困難な場合は、30℃以下の室温で、遮光していれば21日までは保管いただけます。\n\nただし、以下の点にご注意ください。\n・光に弱いため、必ず外箱に入れた状態で保管してください。\n・凍結すると使用できなくなるため、冷蔵庫の冷気吹き出し口付近は避けてください。\n\n冷蔵ができる環境へご移動されましたら、すぐに冷蔵庫への保管をお願いします。\n参考：https://medical.lilly.com/jp/answers/172113"},
+  {category:"製品", subcategory:"保管", question:"マンジャロを冷凍庫に入れてしまった", policy:"凍結品は使用NG", template:"お問い合わせありがとうございます。\n凍ってしまったマンジャロはご使用にならないようにお願いいたします。\n公式のご案内をご参照ください。\nhttps://medical.lilly.com/jp/answers/168903"},
+  {category:"製品", subcategory:"保管", question:"マンジャロの使用期限を知りたい", policy:"手元にある場合は箱に記載", template:"手元にある場合：箱に記載があるのでご自身で確認してもらう。\nこれから買う場合：★在庫集計_株式会社コールドクター（共有中）使用期限シート E列を確認し、ここに記載の期限以降の物を発送予定とお伝え。"},
+
+  {category:"製品", subcategory:"廃棄", question:"マンジャロの注射器の廃棄方法（最初の案内）", policy:"自治体による（可燃ごみが多い）", template:"LINE定型文あり「（廃棄方法）最初の案内」\n\nお問い合わせありがとうございます。\nごみの分別については自治体によります。\n可燃ごみのところが多いですが、廃棄時はしっかりフタのできる固い容器に入れ（牛乳パックや薬の空容器など）、さらにごみ袋に入れて廃棄してください。\n\n自治体で廃棄不可の場合はお知らせください。"},
+  {category:"製品", subcategory:"廃棄", question:"マンジャロの注射器の廃棄方法（一般廃棄不可の方）", policy:"薬局相談orクリニック返送", template:"LINE定型文あり「（廃棄方法）一般廃棄不可の方へ」\n\n一般ごみでの廃棄ができない地域の方の廃棄方法は①②となります。\nお手数ですが、よろしくお願いいたします。\n\n①お近くの薬局へご相談いただく\n大手薬局などではインシュリン製剤と同様に回収しているところもありますので、近くの薬局にご相談いただけますでしょうか。\n\n②クリニックへ患者様負担にてご返送いただく\n送料が患者様負担になりますが、提携先のマーチクリニックに返送頂けたら院内で医療廃棄物として処分可能です。\nクール便等は不要ですが、誤針や感染防止のため、薬の空容器等に必ず入れて、途中での紛失を防げるよう発送履歴を追えるもの（宅急便等）でお願いいたします。\n\n【返送先】\n〒116-0014\n東京都荒川区東日暮里5-41-12\n日暮里コミュニティビル7F\nマーチクリニック\n\n【発送人】お名前を必ずご記載ください\n【品名】お品物 返却物（ダイエットマン）"},
+
+  {category:"製品", subcategory:"副作用", question:"どんな副作用があるか", policy:"主要副作用を案内", template:"よくある副作用は、吐き気・下痢・便秘・胃のむかつきなどですが、ご不安な際はまずこちらのクリニックにご相談ください。\n強い腹痛、持続する嘔吐、意識障害などが出た場合はすぐに医療機関を受診してください。"},
+  {category:"製品", subcategory:"副作用", question:"筋肉痛の副作用はあるか", policy:"添付文書上は記載なしだが間接的影響あり", template:"マンジャロの添付文書上は副作用として高熱のみや筋肉痛は記載がございませんが、副作用として1～5%未満で疲労などは書かれております。\nまた、筋肉痛は間接的な影響で起こることは報告されております。\n\nよくある副作用は、吐き気・下痢・便秘・胃のむかつきなどですが、ご不安な際はまずこちらのクリニックにご相談ください。\n強い腹痛、持続する嘔吐、意識障害などが出た場合はすぐに医療機関を受診してください。"},
+  {category:"製品", subcategory:"副作用", question:"気分が落ち込む副作用はあるか", policy:"添付文書上記載なしだが報告あり", template:"よくある副作用は、吐き気・下痢・便秘・胃のむかつきなどですが、気分が落ち込みやすくなるという傾向があるという報告もございます。\n薬そのものが不安や気の落ち込みに影響にしているということではなく、急激な食欲低下、栄養不足、吐き気などの体調不良が精神的ストレスとなり気分の落ち込みや無気力を招くと言われており、マンジャロを使用中止すると回復する方がほとんどです。\n\nご不安な際はまずこちらのクリニックにご相談ください。\n強い腹痛、持続する嘔吐、意識障害などが出た場合はすぐに医療機関を受診してください。"},
+
+  {category:"製品", subcategory:"不良品・トラブル", question:"マンジャロが不良品だったとの問い合わせ", policy:"状況確認後に代替品発送判断（不良品状態・現物写真・ロット番号・本数確認）", template:"不具合品のご連絡ありがとうございます。\nお手数ですが、不具合が出た状況を詳しく教えていただいてもよろしいでしょうか。\nまた、本体の不具合が出ている箇所や、箱や本体に書かれた製造番号などのお写真をお送りいただけますようお願いいたします。\n担当者に確認させていただきます。"},
+
+  {category:"製品", subcategory:"持ち込み・付属品", question:"マンジャロの機内持ち込みについて", policy:"預入推奨・診断書発行不可", template:"＜機内持ち込みについて＞\n機内持ち込みではなく、お預けいただくことを推奨しております。\n参考：https://www.ana.co.jp/ja/jp/guide/flight_service_info/assist/medical-insulin/\n\n上記はあくまで参考ですので、詳しくはご利用いただく航空会社へお問い合わせください。\n\n＜航空会社から診断書や処方箋などの証明書を求められた場合＞\n提携医療機関では発行しておりません。\n自己使用注射器のため搭乗の際は証明書の提示は必須でないとされております。"},
+  {category:"製品", subcategory:"持ち込み・付属品", question:"消毒綿でかぶれる", policy:"個別対応NG・市販品検討案内", template:"申し訳ありませんが、送付している消毒綿以外はご用意がございません。\nなお、送付している消毒綿ですが、アルコール消毒でかぶれてしまう方や肌が弱い方に使う消毒綿で、通常のアルコール消毒綿（ピンク色の袋）より刺激が少ないものになります。\nただし、どのお薬でも体質や体調などにより一定の過敏性を示す方はいらっしゃるので、市販の薬局などの消毒液等を使用することでも問題ございませんので、ご検討いただけたらと思います。"},
+  {category:"製品", subcategory:"持ち込み・付属品", question:"アルコールシートの増量希望", policy:"個別対応NG", template:"申し訳ございませんが、アルコールの増量は対応出来かねます。\n薬局でも購入いただけますので、ご自身でご用意いただけますようお願いいたします。"},
+
+  {category:"製品", subcategory:"他薬との併用", question:"マンジャロとデエビゴの併用", policy:"可能（メンタル疾患の確認は必要）", template:"ご質問ありがとうございます。\nデエビゴとの併用は可能です。\nデエビゴは眠剤のため、メンタル疾患をお持ちでないか確認させていただければと思います。"},
+  {category:"製品", subcategory:"他薬との併用", question:"フォシーガに似たお薬の処方", policy:"取り扱いなし", template:"大変お待たせいたしました。\n提携クリニックに確認したところ、フォシーガに似た効果のあるお薬は取り扱いがないとのことでした。\nご希望に添えず申し訳ございません。"},
+  {category:"製品", subcategory:"他薬との併用", question:"再生不良性貧血でシクロスポリン使用中の方の処方", policy:"オンライン診療はお断り推奨（治療優先）", template:"お待たせいたしました。\n提携クリニックの医師に確認が取れました。\nーーーーーーーーーー\nお身体の治療が最優先であり、マンジャロは美容目的であるため、主治医にマンジャロの使用を事前に確認をされることをおすすめいたします。\nーーーーーーーーーー"},
+  {category:"製品", subcategory:"他薬との併用", question:"胆嚢にポリープがあると診断を受けた方の使用", policy:"使用可能だが消化器内科受診推奨", template:"お待たせいたしました。\n提携クリニックの医師に確認が取れました。\nーーーーーーーーーー\n胆嚢ポリープでしたらマンジャロ使用は可能ですが\n不安なまま使用されるよりも、一度消化器内科を受診いただき、その他の合併症がないかを精査されたあと、主治医と相談したうえでご使用いただくことをおすすめします。\nーーーーーーーーーー"},
+
+  // ===== その他 =====
+  {category:"その他", subcategory:"キャンペーン", question:"キャンペーン期間対象外の場合", policy:"終了済みとして案内", template:"キャンペーンへのご参加ありがとうございます。\n申し訳ございませんが、本キャンペーンは◯月◯日にて終了しております。\nまた新たなキャンペーンを行う場合は公式SNSやLINEでお知らせさせていただく予定です。"},
+  {category:"その他", subcategory:"キャンペーン", question:"特典やクーポン・キャンペーンはあるか", policy:"実施物がなければ案内", template:"（今現在キャンペーンの実施がない場合）\nお問い合わせありがとうございます。\n現在行っているキャンペーン（クーポン）はございません。\n新しいキャンペーンなど決まった場合はSNSやLINEなどでお知らせさせていただく予定です。"},
+
+  {category:"その他", subcategory:"会社情報", question:"株式会社KOJUのバーチャルオフィスについて", policy:"コスト削減のため", template:"できる限り不必要な経費を抑えて安く提供するため、バーチャルオフィスで運営しております。"},
+  {category:"その他", subcategory:"会社情報", question:"ダイエットマンとはどんなサービスか", policy:"公式サイト案内", template:"ダイエットマン公式サイト\nhttps://dietman.jp/"},
+  {category:"その他", subcategory:"会社情報", question:"診察した医師の名前を教えてほしい", policy:"漢字フルネームで返答OK", template:"質問があった場合は、漢字フルネームで答えてOK\n（むしろ「お伝えできません」となると不信感につながるためNG）"},
+
+  {category:"その他", subcategory:"書類", question:"診断書や処方箋の発行", policy:"不可", template:"提携医療機関では診断書の発行はしておりません。\n飛行機の搭乗の際に必要かと思いますが、自己使用注射器のため搭乗の際は証明書の提示は必須でないとされております。\nまた、機内持ち込みではなく、お預けいただくことを推奨しております。\n参考：https://www.ana.co.jp/ja/jp/guide/flight_service_info/assist/medical-insulin/\n\n上記はあくまで参考ですので、詳しくはご利用いただく航空会社へお問い合わせください。"},
+  {category:"その他", subcategory:"書類", question:"海外渡航者の医薬品持ち込み・持ち出し時の対応", policy:"明細書の備考に英文で成分記載", template:"出入国時に税関提出できる書類が必要となります。\nhttps://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iyakuhin/yakubuturanyou/index_00005.html\n\n明細書の備考に成分を英文で記載して発行いたします。"}
+];
+
+// ============================================
+// カテゴリー定義
+// ============================================
+const CATEGORIES = ["すべて", "予約・診察", "決済", "配送", "定期購入", "製品", "その他"];
+
+// ============================================
+// 状態管理
+// ============================================
+let currentCategory = "すべて";
+let currentSearch = "";
+let allExpanded = false;
+
+// ============================================
+// DOM要素
+// ============================================
+const $tabs = document.getElementById("categoryTabs");
+const $content = document.getElementById("content");
+const $search = document.getElementById("searchInput");
+const $visibleCount = document.getElementById("visibleCount");
+const $totalCount = document.getElementById("totalCount");
+const $downloadBtn = document.getElementById("downloadCsv");
+const $expandBtn = document.getElementById("expandAll");
+
+// ============================================
+// 初期化
+// ============================================
+function init() {
+  $totalCount.textContent = DATA.length;
+  renderTabs();
+  render();
+  bindEvents();
+}
+
+// ============================================
+// タブの描画
+// ============================================
+function renderTabs() {
+  $tabs.innerHTML = CATEGORIES.map(cat => {
+    const count = cat === "すべて" ? DATA.length : DATA.filter(d => d.category === cat).length;
+    const isActive = cat === currentCategory ? "active" : "";
+    return `<button class="tab ${isActive}" data-cat="${escapeAttr(cat)}">${escapeHtml(cat)}<span class="count">${count}</span></button>`;
+  }).join("");
+
+  $tabs.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentCategory = btn.dataset.cat;
+      renderTabs();
+      render();
+    });
+  });
+}
+
+// ============================================
+// メインの描画
+// ============================================
+function render() {
+  const filtered = filterData();
+  $visibleCount.textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    $content.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">⌕</div>
+        <div>該当する項目が見つかりませんでした</div>
+      </div>
+    `;
+    return;
+  }
+
+  // サブカテゴリーでグルーピング
+  const grouped = {};
+  filtered.forEach(item => {
+    const key = `${item.category}|${item.subcategory}`;
+    if (!grouped[key]) grouped[key] = { category: item.category, subcategory: item.subcategory, items: [] };
+    grouped[key].items.push(item);
+  });
+
+  $content.innerHTML = Object.values(grouped).map((group, gi) => `
+    <section class="subcategory-section">
+      <div class="subcategory-header">
+        <div class="subcategory-num">${String(gi+1).padStart(2,"0")} ／ ${escapeHtml(group.category)}</div>
+        <h2 class="subcategory-title">${escapeHtml(group.subcategory)}</h2>
+      </div>
+      <div class="faq-list">
+        ${group.items.map((item, idx) => renderFaqItem(item, `${gi}-${idx}`)).join("")}
+      </div>
+    </section>
+  `).join("");
+
+  bindFaqEvents();
+}
+
+function renderFaqItem(item, id) {
+  const openClass = allExpanded ? "open" : "";
+  return `
+    <article class="faq-item ${openClass}" data-id="${id}">
+      <div class="faq-question" data-toggle="${id}">
+        <div class="faq-question-content">
+          <div class="faq-question-title">${escapeHtml(item.question)}</div>
+          <div class="faq-question-meta">${escapeHtml(item.category)} / ${escapeHtml(item.subcategory)}</div>
+        </div>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-body">
+        <div class="faq-body-inner">
+          <div class="faq-section">
+            <span class="faq-label faq-label-policy">対応方針</span>
+            <div class="faq-policy">${escapeHtml(item.policy)}</div>
+          </div>
+          <div class="faq-section">
+            <span class="faq-label faq-label-template">回答例文</span>
+            <div class="faq-template">
+              <button class="copy-btn" data-copy="${id}">コピー</button>
+${escapeHtml(item.template)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function bindFaqEvents() {
+  document.querySelectorAll("[data-toggle]").forEach(el => {
+    el.addEventListener("click", e => {
+      if (e.target.classList.contains("copy-btn")) return;
+      const item = el.closest(".faq-item");
+      item.classList.toggle("open");
+    });
+  });
+
+  document.querySelectorAll(".copy-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const id = btn.dataset.copy;
+      const tpl = btn.parentElement.textContent.replace(/^コピー\s*/, "").trim();
+      copyToClipboard(tpl, btn);
+    });
+  });
+}
+
+// ============================================
+// フィルタリング
+// ============================================
+function filterData() {
+  return DATA.filter(item => {
+    if (currentCategory !== "すべて" && item.category !== currentCategory) return false;
+    if (currentSearch) {
+      const haystack = `${item.category} ${item.subcategory} ${item.question} ${item.policy} ${item.template}`.toLowerCase();
+      if (!haystack.includes(currentSearch.toLowerCase())) return false;
+    }
+    return true;
+  });
+}
+
+// ============================================
+// イベント
+// ============================================
+function bindEvents() {
+  $search.addEventListener("input", e => {
+    currentSearch = e.target.value;
+    render();
+  });
+
+  $downloadBtn.addEventListener("click", downloadCsv);
+
+  $expandBtn.addEventListener("click", () => {
+    allExpanded = !allExpanded;
+    $expandBtn.textContent = allExpanded ? "すべて閉じる" : "すべて展開";
+    render();
+  });
+}
+
+// ============================================
+// CSVダウンロード
+// ============================================
+function downloadCsv() {
+  const headers = ["カテゴリー", "サブカテゴリー", "問い合わせ内容", "対応方針", "回答例"];
+  const rows = DATA.map(item => [
+    item.category, item.subcategory, item.question, item.policy, item.template
+  ]);
+
+  const csv = [headers, ...rows].map(row =>
+    row.map(cell => {
+      const v = String(cell).replace(/"/g, '""');
+      return /[",\n\r]/.test(v) ? `"${v}"` : v;
+    }).join(",")
+  ).join("\r\n");
+
+  // BOM付きでExcel対応
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const date = new Date().toISOString().split("T")[0];
+  a.href = url;
+  a.download = `troubleshooting_manual_${date}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============================================
+// クリップボードコピー
+// ============================================
+function copyToClipboard(text, btn) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showCopied(btn));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showCopied(btn);
+  }
+}
+
+function showCopied(btn) {
+  const orig = btn.textContent;
+  btn.textContent = "コピー済";
+  btn.classList.add("copied");
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.classList.remove("copied");
+  }, 1500);
+}
+
+// ============================================
+// ユーティリティ
+// ============================================
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[m]);
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+// ============================================
+// 起動
+// ============================================
+init();
+</script>
+
+</body>
+</html>
